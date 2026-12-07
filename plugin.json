@@ -1,0 +1,18 @@
+{
+  "name": "agy-monitor",
+  "displayName": "Agy Monitor",
+  "version": "1.2.0",
+  "description": "100% read-only official MCP App telemetry & quota dashboard for Google Antigravity 2.0: Quota Runway Predictor, Multi-Account Quota Bars (Gemini & Claude/GPT), Context Doctor, Project Breakdown, Subagent/Swarm Cost Trees, Model Benchmark, Batch Session Organizer, and Privacy-Safe Sync.",
+  "author": {
+    "name": "Duong Birken",
+    "url": "https://github.com/duongbirken2510"
+  },
+  "homepage": "https://github.com/duongbirken2510/agy-monitor",
+  "repository": "https://github.com/duongbirken2510/agy-monitor",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open Agy Monitor to inspect token usage, quota runway, and project costs",
+    "Check Context Doctor alerts and Subagent / Swarm cost trees in Agy Monitor",
+    "Open the Accounts & Quota tracker in Agy Monitor"
+  ]
+}

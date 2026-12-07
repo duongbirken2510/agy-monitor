@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "monitor": {
+      "command": "/usr/local/bin/node",
+      "args": [
+        "${PLUGIN_ROOT}/bin/server.cjs",
+        "--data_dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "agy-monitor",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Official-standard 100% read-only MCP App telemetry, multi-account quota runway, project breakdown, and subagent tree dashboard for Google Antigravity 2.0.",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "esbuild": "^0.25.0"
+  }
+}
