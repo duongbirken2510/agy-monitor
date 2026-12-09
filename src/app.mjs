@@ -22,6 +22,26 @@ const STRINGS = {
     runwaySafe: "✓ Nhịp đốt thấp — Đường băng an toàn",
     runwayLeft: "⏱ Dự báo chạm trần 5H sau:",
     burn60mLabel: "Đốt 60p qua:",
+    urgentAlertPrefix: "🚨 CẢNH BÁO SẮP HẾT QUOTA",
+    urgentAlertBody: "dự kiến chạm trần 5H rất sớm! Hãy nén ngữ cảnh hoặc chuyển sang tài khoản dự phòng.",
+    switchNowToBtn: "⇄ Chuyển ngay sang",
+    openSwitcherBtn: "⇄ Chuyển tài khoản",
+    snooze15mBtn: "🔕 Ẩn 15p",
+    switchRowBtn: "⇄ Chuyển TK",
+    switchingBadge: "Đang dùng",
+    openRemoteSlotBtn: "🌐 Mở Cloud /u/",
+    dlgSwitcherTitle: "⇄ Chuyển đổi Tài khoản Nhanh",
+    dlgSwitcherSub:
+      "Chọn tài khoản bên dưới để chuyển bộ đếm Agy Monitor, tự động chép sẵn Email vào Clipboard và mở nhanh tab Cloud Remote (/u/N) hoặc đổi tài khoản dưới App:",
+    switchStepsHeading: "Hướng dẫn hoàn tất chuyển phiên đăng nhập Antigravity:",
+    switchStep1: "1. Đã tự động chép Email tài khoản mới vào Clipboard (chỉ cần nhấn Cmd+V / Ctrl+V khi đăng nhập).",
+    switchStep2: "2. Trên Antigravity App: vào Settings (Cmd+, / Ctrl+,) → Account → Sign Out → Sign In bằng tài khoản vừa chọn (trên CLI gõ /logout).",
+    switchStep3: "3. Hoặc bấm nút [🌐 Mở Cloud /u/N] bên dưới để làm việc tiếp ngay lập tức trên trình duyệt bằng tài khoản đó mà không cần đăng xuất App!",
+    lblAuthIdx: "Vị trí tài khoản Google trên trình duyệt (/u/0, /u/1…)",
+    warnMinsLabel: "Cảnh báo sớm trước khi cạn trần 5H (phút)",
+    autoRefreshLabel: "Tự động kiểm tra hạn mức ngầm mỗi (giây, 0 = tắt)",
+    soundAlertLabel: "Phát âm báo nhẹ khi chạm ngưỡng cảnh báo sớm (mặc định 10 phút)",
+    switchedToast: "Đã chuyển sang hồ sơ mới & chép Email vào Clipboard!",
     reqs: "requests",
     contextTitle: "Ngữ cảnh Phiên gần nhất",
     doctorWarnInline: "🩺 Context đang phình lớn — nên gõ /compact hoặc rẽ nhánh sạch!",
@@ -197,6 +217,26 @@ const STRINGS = {
     runwaySafe: "✓ Low burn rate — Runway safe",
     runwayLeft: "⏱ Est. 5H depletion in:",
     burn60mLabel: "Last 60m burn:",
+    urgentAlertPrefix: "🚨 LOW QUOTA RUNWAY WARNING",
+    urgentAlertBody: "is projected to deplete its 5H quota soon! Compact context or switch to a backup profile.",
+    switchNowToBtn: "⇄ Switch now to",
+    openSwitcherBtn: "⇄ Switch Account",
+    snooze15mBtn: "🔕 Snooze 15m",
+    switchRowBtn: "⇄ Switch",
+    switchingBadge: "Active",
+    openRemoteSlotBtn: "🌐 Open Cloud /u/",
+    dlgSwitcherTitle: "⇄ Quick Account Switcher",
+    dlgSwitcherSub:
+      "Select a profile below to switch Agy Monitor tracking, auto-copy its email to your clipboard, and jump to Cloud Remote (/u/N) or sign in locally:",
+    switchStepsHeading: "Complete your Antigravity session switch:",
+    switchStep1: "1. Target account email has been copied to your clipboard (press Cmd+V / Ctrl+V during OAuth sign-in).",
+    switchStep2: "2. In Antigravity App: open Settings (Cmd+, / Ctrl+,) → Account → Sign Out → Sign In (or run /logout in agy CLI).",
+    switchStep3: "3. Or click [🌐 Open Cloud /u/N] below to continue working immediately in a browser tab under that Google account without signing out locally!",
+    lblAuthIdx: "Browser Google Account slot index (/u/0, /u/1…)",
+    warnMinsLabel: "Early 5H depletion warning threshold (minutes)",
+    autoRefreshLabel: "Auto-check quota interval while open (seconds, 0 = off)",
+    soundAlertLabel: "Play gentle chime when 10-minute warning triggers",
+    switchedToast: "Switched active profile & copied email to Clipboard!",
     reqs: "requests",
     contextTitle: "Latest Session Context",
     doctorWarnInline: "🩺 Context is bloated — consider /compact or branching!",
@@ -353,7 +393,7 @@ const STRINGS = {
   },
 };
 
-const app = new App({ name: "Agy Monitor", version: "1.2.0" }, {});
+const app = new App({ name: "Agy Monitor", version: "1.3.0" }, {});
 
 const state = {
   loading: false,
@@ -376,6 +416,10 @@ const state = {
   selectedTurnLimit: 0,
   editingAccount: null,
   renamingSession: null,
+  lastSwitchedAccount: null,
+  snoozedUntilMs: 0,
+  lastChimeAccountId: "",
+  autoTimer: null,
   toast: "",
   toastTimer: null,
   capabilities: {},
@@ -952,9 +996,16 @@ function renderAccountsPanel(db) {
           <td>${lastUsedHtml}</td>
           <td>
             <div class="btn-row">
-              <button type="button" class="icon-btn" data-acc-active="${esc(r.id)}" title="${esc(
-                t("actSetActive")
-              )}" aria-label="${esc(t("actSetActive"))}" ${r.isActive ? "disabled" : ""}>⇄</button>
+              <button type="button" class="btn btn-sm ${r.isActive ? "" : "btn-primary"}" data-acc-switch="${esc(
+                r.id
+              )}" title="${esc(t("actSetActive"))}" ${r.isActive ? "disabled" : ""}>${esc(
+                r.isActive ? t("switchingBadge") : t("switchRowBtn")
+              )}</button>
+              <button type="button" class="btn btn-sm" data-open-remote-slot="${
+                r.authUserIndex ?? 0
+              }" title="https://antigravity.google.com/u/${r.authUserIndex ?? 0}/remote">🌐 /u/${
+                r.authUserIndex ?? 0
+              }</button>
               <button type="button" class="icon-btn" data-acc-edit="${esc(r.id)}" title="${esc(
                 t("actEdit")
               )}" aria-label="${esc(t("actEdit"))}">✎</button>
@@ -1688,6 +1739,22 @@ function renderSettingsPanel(db) {
               p.priceOutputPerM
             }" />
           </label>
+          <label class="field">
+            <span>${esc(t("warnMinsLabel"))}</span>
+            <input type="number" name="runwayWarnMinutes" min="1" max="120" step="1" value="${
+              p.runwayWarnMinutes ?? 10
+            }" />
+          </label>
+          <label class="field">
+            <span>${esc(t("autoRefreshLabel"))}</span>
+            <input type="number" name="autoRefreshSec" min="0" max="600" step="10" value="${
+              p.autoRefreshSec ?? 60
+            }" />
+          </label>
+          <label class="check-label settings-actions">
+            <input type="checkbox" name="soundAlert" ${p.soundAlert !== false ? "checked" : ""} />
+            <span>${esc(t("soundAlertLabel"))}</span>
+          </label>
           <label class="check-label settings-actions">
             <input type="checkbox" name="includeCli" ${p.includeCli !== false ? "checked" : ""} />
             <span>${esc(t("includeCliLabel"))}</span>
@@ -1791,6 +1858,12 @@ function renderAccountDialog(db) {
             )}" placeholder="Work / Backup" />
           </label>
           <label class="field">
+            <span>${esc(t("lblAuthIdx"))}</span>
+            <input type="number" name="authUserIndex" min="0" max="15" step="1" value="${
+              ed.authUserIndex ?? 0
+            }" />
+          </label>
+          <label class="field">
             <span>${esc(t("lblGem5h"))}</span>
             <input type="number" name="gemini5h" id="dlg-gem5h" min="0" step="100000" value="${
               ed.gemini5h ?? presets.Pro.gemini5h
@@ -1861,6 +1934,127 @@ function renderRenameTagDialog() {
   `;
 }
 
+function playAlertChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [587.33, 880].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.27);
+    });
+  } catch {
+    // ignore audio block
+  }
+}
+
+function renderUrgentQuotaBanner(db) {
+  const qa = db.quotaAlert;
+  if (!qa || !qa.triggered) return "";
+  if (Date.now() < state.snoozedUntilMs) return "";
+
+  const rwLabel = qa.runwayMinutes > 0 ? ` (~${qa.runwayMinutes}m)` : "";
+  const backup = qa.recommendedBackup;
+  const switchBtn = backup
+    ? `<button type="button" class="btn btn-sm btn-danger" data-acc-switch="${esc(
+        backup.id
+      )}">${esc(t("switchNowToBtn"))} ${esc(backup.name)} (${Math.round(
+        backup.remaining5hPct
+      )}%)</button>`
+    : `<button type="button" class="btn btn-sm btn-danger" id="btn-banner-open-switcher">${esc(
+        t("openSwitcherBtn")
+      )}</button>`;
+
+  return `
+    <section class="urgent-quota-banner" role="alert">
+      <div class="urgent-quota-text">
+        <span class="urgent-quota-title">${esc(t("urgentAlertPrefix"))}${esc(rwLabel)}:</span>
+        <strong>[${esc(qa.activeAccountName)}]</strong> (5H: <strong>${qa.remaining5hPct}%</strong>) ${esc(
+          t("urgentAlertBody")
+        )}
+      </div>
+      <div class="btn-row">
+        ${switchBtn}
+        <button type="button" class="btn btn-sm" data-copy-compact="/compact">${esc(
+          t("copyCompactBtn")
+        )}</button>
+        <button type="button" class="btn btn-sm" id="btn-snooze-alert">${esc(
+          t("snooze15mBtn")
+        )}</button>
+      </div>
+    </section>
+  `;
+}
+
+function renderQuickSwitcherDialog(db) {
+  const rows = db.accounts?.rows || [];
+  const items = rows
+    .map((r) => {
+      const rem5h = Math.round(r.quota5h?.gemini?.remainingPct ?? 100);
+      const rem7d = Math.round(r.quota7d?.gemini?.remainingPct ?? 100);
+      return `
+        <div class="switch-acc-item ${r.isActive ? "is-current" : ""}">
+          <div>
+            <div class="acc-name-line">
+              <strong>${esc(r.name)}</strong>
+              <span class="tier-badge tier-${esc(r.tier)}">${esc(r.tier)}</span>
+              ${r.isActive ? `<span class="status-active-pill">${esc(t("activeBadge"))}</span>` : ""}
+              ${r.tag ? `<span class="tag-pill">🏷 ${esc(r.tag)}</span>` : ""}
+            </div>
+            <div class="sess-meta">${r.email ? `${esc(r.email)} • ` : ""}Gemini 5H: <strong>${rem5h}%</strong> • Week: <strong>${rem7d}%</strong></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm ${
+              r.isActive ? "" : "btn-primary"
+            }" data-acc-switch="${esc(r.id)}" ${r.isActive ? "disabled" : ""}>${esc(
+              r.isActive ? t("switchingBadge") : t("switchRowBtn")
+            )}</button>
+            <button type="button" class="btn btn-sm" data-open-remote-slot="${
+              r.authUserIndex ?? 0
+            }">${esc(t("openRemoteSlotBtn"))}${r.authUserIndex ?? 0}</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const sw = state.lastSwitchedAccount;
+  const stepsBox = `
+    <div class="switch-steps-box">
+      <strong>${esc(t("switchStepsHeading"))}</strong>
+      ${sw?.email ? `<div>✓ Email: <code>${esc(sw.email)}</code></div>` : ""}
+      <div>${esc(t("switchStep1"))}</div>
+      <div>${esc(t("switchStep2"))}</div>
+      <div>${esc(t("switchStep3"))}</div>
+    </div>
+  `;
+
+  return `
+    <dialog id="switcher-dialog" closedby="any" aria-labelledby="switcher-dialog-title">
+      <h1 id="switcher-dialog-title" class="dialog-title">${esc(t("dlgSwitcherTitle"))}</h1>
+      <p class="sess-meta">${esc(t("dlgSwitcherSub"))}</p>
+      <div class="switch-acc-list">${items}</div>
+      ${stepsBox}
+      <div class="dialog-footer">
+        <button type="button" class="btn" id="btn-switcher-add">${esc(t("addAccountBtn"))}</button>
+        <button type="button" class="btn btn-primary" id="btn-switcher-close">${esc(
+          t("closeBtn")
+        )}</button>
+      </div>
+    </dialog>
+  `;
+}
+
 function render() {
   const root = document.getElementById("app-root");
   if (!root) return;
@@ -1869,6 +2063,10 @@ function render() {
     root.innerHTML = `<div class="loading-box">${esc(t("refreshing"))}</div>`;
     return;
   }
+
+  const activeAcc =
+    (db.accounts?.rows || []).find((r) => r.isActive) || db.accounts?.rows?.[0] || null;
+  const isCrit = Boolean(db.quotaAlert?.triggered);
 
   const accCount = db.accounts?.rows?.length || 1;
   const agentAlertCount = (db.contextDoctor?.length || 0) + (db.agentTrees?.length || 0);
@@ -1900,13 +2098,19 @@ function render() {
         <span class="brand-badge" aria-hidden="true">📡</span>
         <div>
           <h1 class="brand-title">Agy Monitor <span class="ver-pill">v${esc(
-            db.version || "1.2.0"
+            db.version || "1.3.0"
           )}</span></h1>
           <p class="brand-sub">${esc(t("subtitle"))}</p>
         </div>
       </div>
       <div class="topbar-actions">
         <div id="toast-banner" class="toast" ${state.toast ? "" : "hidden"}>${esc(state.toast)}</div>
+        <button type="button" class="btn btn-switch-pill" id="btn-top-switcher" title="${esc(
+          t("openSwitcherBtn")
+        )}">
+          <span class="${isCrit ? "dot-live-danger" : "dot-live-ok"}"></span>
+          <span>⇄ ${esc(activeAcc ? activeAcc.name : t("openSwitcherBtn"))}</span>
+        </button>
         <button type="button" class="btn" id="btn-lang-quick">${
           db.prefs.lang === "en" ? "VI" : "EN"
         }</button>
@@ -1917,6 +2121,8 @@ function render() {
         </button>
       </div>
     </header>
+
+    ${renderUrgentQuotaBanner(db)}
 
     <div class="tabs-shell">
       <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Agy Monitor Sections">
@@ -1959,14 +2165,53 @@ function render() {
 
     ${renderAccountDialog(db)}
     ${renderRenameTagDialog()}
+    ${renderQuickSwitcherDialog(db)}
   `;
 
   bindEvents();
 }
 
-async function refreshDashboard() {
-  state.loading = true;
-  render();
+function handleIncomingDashboard(nextDb) {
+  if (!nextDb) return;
+  state.dashboard = nextDb;
+  if (nextDb.prefs?.quotaWindowView) {
+    state.quotaWindow = nextDb.prefs.quotaWindowView;
+  }
+  syncAutoRefreshTimer(nextDb.prefs?.autoRefreshSec);
+  const qa = nextDb.quotaAlert;
+  if (
+    qa?.triggered &&
+    Date.now() >= state.snoozedUntilMs &&
+    nextDb.prefs?.soundAlert !== false &&
+    state.lastChimeAccountId !== qa.activeAccountId
+  ) {
+    state.lastChimeAccountId = qa.activeAccountId;
+    playAlertChime();
+  } else if (!qa?.triggered) {
+    state.lastChimeAccountId = "";
+  }
+}
+
+function syncAutoRefreshTimer(secRaw) {
+  if (state.autoTimer) {
+    clearInterval(state.autoTimer);
+    state.autoTimer = null;
+  }
+  const sec = Number(secRaw ?? 60);
+  if (Number.isFinite(sec) && sec >= 15) {
+    state.autoTimer = setInterval(() => {
+      if (!state.loading && !document.querySelector("dialog[open]")) {
+        refreshDashboard(true);
+      }
+    }, sec * 1000);
+  }
+}
+
+async function refreshDashboard(silent = false) {
+  if (!silent) {
+    state.loading = true;
+    render();
+  }
   try {
     const res = await app.callServerTool({
       name: "app_get_dashboard",
@@ -1983,13 +2228,10 @@ async function refreshDashboard() {
       },
     });
     if (res?.structuredContent?.dashboard) {
-      state.dashboard = res.structuredContent.dashboard;
-      if (res.structuredContent.dashboard.prefs?.quotaWindowView) {
-        state.quotaWindow = res.structuredContent.dashboard.prefs.quotaWindowView;
-      }
+      handleIncomingDashboard(res.structuredContent.dashboard);
     }
   } catch (err) {
-    showToast(String(err?.message || err));
+    if (!silent) showToast(String(err?.message || err));
   } finally {
     state.loading = false;
     render();
@@ -2052,6 +2294,48 @@ async function copyText(text) {
       showToast(t("copied"));
     }
   }
+}
+
+function openSwitcherModal() {
+  render();
+  const dlg = document.getElementById("switcher-dialog");
+  if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+}
+
+async function performAccountSwitch(targetId) {
+  const targetObj = (state.dashboard?.accounts?.rows || []).find((r) => r.id === targetId);
+  const res = await app.callServerTool({
+    name: "app_manage_account",
+    arguments: { action: "set_active", accountId: targetId, days: state.days },
+  });
+  if (targetObj?.email) {
+    try {
+      await navigator.clipboard.writeText(targetObj.email);
+    } catch {
+      // ignore clipboard restriction
+    }
+  }
+  state.lastSwitchedAccount = targetObj || null;
+  state.snoozedUntilMs = 0;
+  if (res?.structuredContent?.dashboard) {
+    handleIncomingDashboard(res.structuredContent.dashboard);
+  }
+  showToast(t("switchedToast"));
+  openSwitcherModal();
+}
+
+async function openCloudRemoteSlot(slotIdx) {
+  const idx = Math.max(0, Math.min(15, Number(slotIdx) || 0));
+  const url = `https://antigravity.google.com/u/${idx}/remote`;
+  if (state.capabilities?.openLinks) {
+    try {
+      await app.openLink({ url });
+      return;
+    } catch {
+      // fallback below
+    }
+  }
+  await copyText(url);
 }
 
 function openAccountModal(accountObj) {
@@ -2178,18 +2462,30 @@ function bindEvents() {
     });
   });
 
-  document.querySelectorAll("[data-acc-active]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const res = await app.callServerTool({
-        name: "app_manage_account",
-        arguments: { action: "set_active", accountId: btn.dataset.accActive, days: state.days },
-      });
-      if (res?.structuredContent?.dashboard) {
-        state.dashboard = res.structuredContent.dashboard;
-        render();
-        showToast(t("accSavedMsg"));
-      }
-    });
+  document.getElementById("btn-top-switcher")?.addEventListener("click", () => openSwitcherModal());
+  document
+    .getElementById("btn-banner-open-switcher")
+    ?.addEventListener("click", () => openSwitcherModal());
+
+  document.getElementById("btn-snooze-alert")?.addEventListener("click", () => {
+    state.snoozedUntilMs = Date.now() + 15 * 60 * 1000;
+    render();
+  });
+
+  const swDlg = document.getElementById("switcher-dialog");
+  bindDialogLightDismiss(swDlg);
+  document.getElementById("btn-switcher-close")?.addEventListener("click", () => swDlg?.close(""));
+  document.getElementById("btn-switcher-add")?.addEventListener("click", () => {
+    swDlg?.close("");
+    openAccountModal(null);
+  });
+
+  document.querySelectorAll("[data-acc-switch]").forEach((btn) => {
+    btn.addEventListener("click", () => performAccountSwitch(btn.dataset.accSwitch));
+  });
+
+  document.querySelectorAll("[data-open-remote-slot]").forEach((btn) => {
+    btn.addEventListener("click", () => openCloudRemoteSlot(btn.dataset.openRemoteSlot));
   });
 
   document.querySelectorAll("[data-acc-pause]").forEach((btn) => {
@@ -2247,6 +2543,7 @@ function bindEvents() {
       email: String(fd.get("email") || "").trim(),
       tier: String(fd.get("tier") || "Pro"),
       tag: String(fd.get("tag") || "").trim(),
+      authUserIndex: Number(fd.get("authUserIndex") || 0),
       gemini5h: Number(fd.get("gemini5h")),
       gemini7d: Number(fd.get("gemini7d")),
       partner5h: Number(fd.get("partner5h")),
@@ -2556,6 +2853,9 @@ function bindEvents() {
       budgetWeeklyTokens: Number(fd.get("budgetWeeklyTokens")),
       contextWindowMax: Number(fd.get("contextWindowMax")),
       contextWarnTokens: Number(fd.get("contextWarnTokens") || 120000),
+      runwayWarnMinutes: Number(fd.get("runwayWarnMinutes") || 10),
+      autoRefreshSec: Number(fd.get("autoRefreshSec") ?? 60),
+      soundAlert: fd.get("soundAlert") !== null,
       priceInputPerM: Number(fd.get("priceInputPerM")),
       priceCachePerM: Number(fd.get("priceCachePerM")),
       priceOutputPerM: Number(fd.get("priceOutputPerM")),
@@ -2593,10 +2893,7 @@ app.ontoolresult = (result) => {
   state.loading = false;
   const sc = result?.structuredContent;
   if (sc?.dashboard) {
-    state.dashboard = sc.dashboard;
-    if (sc.dashboard.prefs?.quotaWindowView) {
-      state.quotaWindow = sc.dashboard.prefs.quotaWindowView;
-    }
+    handleIncomingDashboard(sc.dashboard);
   }
   if (
     sc?.initialTab &&

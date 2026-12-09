@@ -39,5 +39,5 @@ $McpConfig = @{
 
 Set-Content -Path (Join-Path $PluginDest "mcp_config.json") -Value $McpConfig -Encoding UTF8
 
-Write-Host "[Agy Monitor] Installed v1.2.0 successfully! Node runtime: $NodeBin" -ForegroundColor Green
+Write-Host "[Agy Monitor] Installed v1.3.0 successfully! Node runtime: $NodeBin" -ForegroundColor Green
 Write-Host "[Agy Monitor] Open 'Agy Monitor' from the Left Sidebar or run /agy-monitor in a new chat." -ForegroundColor Green

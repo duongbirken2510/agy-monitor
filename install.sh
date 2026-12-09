@@ -38,5 +38,5 @@ cat > "$PLUGIN_DEST/mcp_config.json" <<EOF
 }
 EOF
 
-echo "[Agy Monitor] Installed v1.2.0 successfully! Node runtime: $NODE_BIN"
+echo "[Agy Monitor] Installed v1.3.0 successfully! Node runtime: $NODE_BIN"
 echo "[Agy Monitor] Open 'Agy Monitor' from the Left Sidebar or run /agy-monitor in a new chat."

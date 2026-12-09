@@ -12,7 +12,7 @@ import {
 
 const APP_URI = "ui://agy-monitor/app.html";
 const APP_MIME = "text/html;profile=mcp-app";
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 
 function parseArgs(argv) {
   const out = { dataDir: "", appHtml: "" };
@@ -82,6 +82,9 @@ const DEFAULT_PREFS = {
   budgetWeeklyTokens: 250_000_000,
   contextWindowMax: 200_000,
   contextWarnTokens: 120_000,
+  runwayWarnMinutes: 10,
+  autoRefreshSec: 60,
+  soundAlert: true,
   priceInputPerM: 1.25,
   priceCachePerM: 0.31,
   priceOutputPerM: 5.0,
@@ -139,6 +142,7 @@ function savePrefs(partial) {
       next.hidePartnerQuota = partial.hidePartnerQuota;
     }
     if (typeof partial.syncEnabled === "boolean") next.syncEnabled = partial.syncEnabled;
+    if (typeof partial.soundAlert === "boolean") next.soundAlert = partial.soundAlert;
     if (typeof partial.syncFolderPath === "string") {
       next.syncFolderPath = partial.syncFolderPath.trim().slice(0, 400);
     }
@@ -148,6 +152,8 @@ function savePrefs(partial) {
       "budgetWeeklyTokens",
       "contextWindowMax",
       "contextWarnTokens",
+      "runwayWarnMinutes",
+      "autoRefreshSec",
       "priceInputPerM",
       "priceCachePerM",
       "priceOutputPerM",
@@ -270,6 +276,7 @@ function defaultAccountEntry(prefs) {
     email: "",
     tier: "Pro",
     tag: isVi ? "Chính" : "Primary",
+    authUserIndex: 0,
     disabled: false,
     gemini5h: prefs?.budget5hTokens || TIER_PRESETS.Pro.gemini5h,
     gemini7d: prefs?.budgetWeeklyTokens || TIER_PRESETS.Pro.gemini7d,
@@ -290,12 +297,16 @@ function normalizeAccount(raw, idx = 0) {
     const n = Number(val);
     return Number.isFinite(n) && n >= 0 ? n : def;
   };
+  const authIdxRaw = Number(raw?.authUserIndex);
+  const authUserIndex =
+    Number.isInteger(authIdxRaw) && authIdxRaw >= 0 && authIdxRaw <= 15 ? authIdxRaw : 0;
   return {
     id: cleanId,
     name: String(raw?.name || `Tài khoản ${idx + 1}`).trim().slice(0, 80) || `Tài khoản ${idx + 1}`,
     email: String(raw?.email || "").trim().slice(0, 120),
     tier,
     tag: String(raw?.tag || "").trim().slice(0, 32),
+    authUserIndex,
     disabled: Boolean(raw?.disabled),
     gemini5h: numOr(raw?.gemini5h, preset.gemini5h),
     gemini7d: numOr(raw?.gemini7d, preset.gemini7d),
@@ -388,6 +399,7 @@ function manageAccount(args = {}) {
         email: payload.email || "",
         tier,
         tag: payload.tag || "",
+        authUserIndex: payload.authUserIndex ?? store.accounts.length,
         disabled: Boolean(payload.disabled),
         gemini5h: payload.gemini5h !== undefined ? payload.gemini5h : preset.gemini5h,
         gemini7d: payload.gemini7d !== undefined ? payload.gemini7d : preset.gemini7d,
@@ -1952,11 +1964,32 @@ function buildDashboard({
     accountsSummary.rows.find((r) => r.isActive) || accountsSummary.rows[0] || null;
   const eff5hBudget = activeAcc ? activeAcc.gemini5h : prefs.budget5hTokens;
   const eff7dBudget = activeAcc ? activeAcc.gemini7d : prefs.budgetWeeklyTokens;
-  const rem5hTokens = Math.max(0, eff5hBudget - win5h.totalTokens);
+  const activeUsed5h = activeAcc ? activeAcc.quota5h.gemini.usedTokens : win5h.totalTokens;
+  const activeBurn60m = activeAcc ? activeAcc.quota5h.gemini.burnRatePerHour : win5h.burn60mTokens;
+  const rem5hTokens = Math.max(0, eff5hBudget - activeUsed5h);
   const runwayMinutes5h =
-    win5h.burn60mTokens > 50_000 && eff5hBudget > 0
-      ? Math.round((rem5hTokens / win5h.burn60mTokens) * 60)
+    activeBurn60m > 50_000 && eff5hBudget > 0
+      ? Math.round((rem5hTokens / activeBurn60m) * 60)
       : 0;
+  const warnMins = Math.max(1, Number(prefs.runwayWarnMinutes) || 10);
+  const activeRemPct = activeAcc ? activeAcc.quota5h.gemini.remainingPct : 100;
+  const isRunwayCritical =
+    (runwayMinutes5h > 0 && runwayMinutes5h <= warnMins) || activeRemPct <= 8;
+
+  // Recommend best available backup account with highest remaining 5h Gemini quota
+  const backupCandidates = accountsSummary.rows
+    .filter((r) => !r.isActive && !r.disabled)
+    .sort((a, b) => b.quota5h.gemini.remainingPct - a.quota5h.gemini.remainingPct);
+  const recommendedBackup = backupCandidates[0]
+    ? {
+        id: backupCandidates[0].id,
+        name: backupCandidates[0].name,
+        email: backupCandidates[0].email,
+        tier: backupCandidates[0].tier,
+        authUserIndex: backupCandidates[0].authUserIndex ?? 0,
+        remaining5hPct: backupCandidates[0].quota5h.gemini.remainingPct,
+      }
+    : null;
 
   return {
     version: VERSION,
@@ -1964,6 +1997,15 @@ function buildDashboard({
     prefs,
     sync: syncStatus,
     accounts: accountsSummary,
+    quotaAlert: {
+      triggered: isRunwayCritical,
+      warnThresholdMinutes: warnMins,
+      runwayMinutes: runwayMinutes5h,
+      remaining5hPct: activeRemPct,
+      activeAccountId: activeAcc?.id || "acc_default",
+      activeAccountName: activeAcc?.name || "Primary",
+      recommendedBackup,
+    },
     filters: {
       days,
       modelFilter: qModel,
@@ -2430,6 +2472,9 @@ const TOOLS = [
         budgetWeeklyTokens: { type: "number" },
         contextWindowMax: { type: "number" },
         contextWarnTokens: { type: "number" },
+        runwayWarnMinutes: { type: "number" },
+        autoRefreshSec: { type: "number" },
+        soundAlert: { type: "boolean" },
         priceInputPerM: { type: "number" },
         priceCachePerM: { type: "number" },
         priceOutputPerM: { type: "number" },

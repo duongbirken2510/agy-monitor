@@ -36,10 +36,10 @@ Dán câu lệnh sau vào ô chat của Antigravity trên bất kỳ máy nào (
 
 ---
 
-## 8 Nhóm Tính năng Chính (`v1.2.0`)
+## 8 Nhóm Tính năng Chính (`v1.3.0`)
 
-1. **Dự báo Đường băng Quota (`Burn-Rate & Runway Predictor`):** Tính tốc độ đốt token 60 phút gần nhất để cảnh báo thời gian dự kiến chạm trần 5H.
-2. **Bảng Hạn mức Đa hồ sơ (`Tài khoản & Quota`):** Lọc theo gói (`Ultra`, `Pro`, `Plus`, `Free`), gạt **`5H | Tuần`**, tách riêng thanh **`Gemini`** và **`Claude / GPT`** kèm đếm ngược giờ hồi và vạch nhịp độ đều 7 ngày.
+1. **Dự báo Đường băng Quota & Cảnh báo Sớm trước 10 phút:** Tự động kiểm tra mỗi 60 giây khi mở bảng, bật **Thanh cảnh báo đỏ khẩn cấp + Chuông báo nhẹ** ngay khi tài khoản còn `<= 10 phút` (tùy chỉnh được) trước khi cạn trần 5H, đồng thời gợi ý tài khoản dự phòng còn nhiều quota nhất.
+2. **Nút Chuyển đổi Tài khoản Nhanh (`⇄ Chuyển TK`) & Bảng Đa hồ sơ:** Đặt ngay trên thanh Header và từng dòng tài khoản — bấm 1 chạm tự chuyển hồ sơ theo dõi, **tự động chép sẵn Email vào Clipboard** để đăng nhập nhanh và mở thẳng tab **Cloud Remote (`/u/0`, `/u/1`, `/u/2`...)** không cần đăng xuất App.
 3. **Bác sĩ Ngữ cảnh (`Context Doctor`):** Tự động điểm mặt các phiên phình Context (`>= 120K`) hoặc rớt cache liên tục, gợi ý `/compact` hoặc rẽ nhánh phiên sạch 1 chạm.
 4. **Xếp hạng Tiêu thụ theo Dự án (`Project Breakdown`):** Tự nhận diện thư mục dự án trên cả macOS lẫn Windows (`C:\`, `D:\`, `E:\`) để tổng hợp số phiên, token, tỉ lệ trúng cache và chi phí.
 5. **Cây Phả hệ Subagent & `/swarm`:** Nối cha–con (`invoke_subagent` / worker) để xem chi phí từng nhánh tác nhân phụ.

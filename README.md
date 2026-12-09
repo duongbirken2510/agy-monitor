@@ -69,16 +69,16 @@ Once installed, Antigravity discovers the plugin automatically—no app restart 
 
 ---
 
-## Core Feature Suite (`v1.2.0`)
+## Core Feature Suite (`v1.3.0`)
 
-### 1. Quota Burn-Rate & Runway Predictor
-- Concentric **5-Hour + 7-Day Dual Quota Rings** on the Overview dashboard.
-- Calculates real-time **60-minute token burn rate (`tokens/hour`)** and predicts **estimated time until 5-hour quota depletion** (e.g., `~1h 25m remaining at current pace`), helping you switch to lighter models (`Hydrogen`) or compact context before hitting rate limits mid-task.
+### 1. Quota Burn-Rate, Runway Predictor & 10-Minute Early Warning
+- Concentric **5-Hour + 7-Day Dual Quota Rings** on the Overview dashboard with background **60-second live quota checks** while open.
+- Calculates real-time **60-minute token burn rate (`tokens/hour`)** and triggers a **Sticky Red Urgent Alert Banner + Gentle Web Audio Chime** when your active profile is within **10 minutes** (configurable) of depleting its 5-hour quota—automatically recommending your healthiest backup profile.
 
-### 2. Multi-Account Quota Tracker (`Accounts & Quota` Tab)
-- Track multiple local account profiles (`Ultra`, `Pro`, `Plus`, `Free`) with tier filter pills, search, custom tags (e.g., `Primary`, `Work`, `Backup`), and `5H | Week` window toggling.
-- Separate horizontal remaining-quota progress bars for **`Gemini`** and **`Claude / GPT`** model buckets, complete with **sliding-window recovery countdowns (`Xd Yh` / `Xh Ym`)** and a **7-day steady-pace reference marker**.
-- Smart session binding: marking a profile as **Active (`⇄`)** attributes newly created sessions to that profile without altering historical session attribution.
+### 2. Multi-Account Quota Tracker & Quick Account Switcher (`⇄ Switch Account`)
+- Header-level **Quick Account Switcher (`⇄`)** modal and per-row **`⇄ Switch`** + **`🌐 /u/N` Cloud Remote** buttons.
+- One click switches Agy Monitor's active tracking profile, **auto-copies the backup account's email to your clipboard** for instant OAuth sign-in, and launches `https://antigravity.google.com/u/N/remote` so you can continue working in that Google account's browser tab immediately without touching OS Keychains.
+- Track unlimited local profiles (`Ultra`, `Pro`, `Plus`, `Free`) with separate **`Gemini`** and **`Claude / GPT`** progress bars, sliding-window recovery countdowns, and a **7-day steady-pace reference marker**.
 
 ### 3. Context Doctor & `/compact` Advisor
 - Continuously audits open conversations for **context bloat** (configurable threshold, default `>= 120K tokens`) and **repeated short-interval cache drops (`< 5 min`)**.

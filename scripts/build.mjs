@@ -34,7 +34,7 @@ const html = `<!DOCTYPE html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Agy Monitor v1.2</title>
+  <title>Agy Monitor v1.3</title>
   <style>${css}</style>
 </head>
 <body>

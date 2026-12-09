@@ -1307,3 +1307,100 @@ dialog::backdrop {
   flex-direction: column;
   gap: 10px;
 }
+
+/* v1.3.0 Additions: 10-Minute Quota Alert Banner & Quick Account Switcher */
+@keyframes pulse-urgent {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.06); }
+}
+
+.urgent-quota-banner {
+  margin-block-end: 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--col-danger);
+  background: rgba(220, 38, 38, 0.11);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: pulse-urgent 2.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .urgent-quota-banner { animation: none; }
+}
+
+.urgent-quota-text {
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.urgent-quota-title {
+  font-weight: 700;
+  color: var(--col-danger);
+}
+
+.btn-danger {
+  background: var(--col-danger);
+  border-color: var(--col-danger);
+  color: #ffffff;
+}
+
+.btn-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.dot-live-ok {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--col-ok);
+  display: inline-block;
+}
+
+.dot-live-danger {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--col-danger);
+  display: inline-block;
+}
+
+.switch-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 10px;
+}
+
+.switch-acc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-col);
+  background: var(--bg-page);
+}
+
+.switch-acc-item.is-current {
+  border-color: var(--accent);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.switch-steps-box {
+  margin-block-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-col);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
