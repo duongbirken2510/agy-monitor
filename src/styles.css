@@ -316,6 +316,11 @@ body {
   min-inline-size: 0;
 }
 
+.panels-stack > [role="tabpanel"][hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
 .panel-inner {
   padding-block-start: 14px;
   display: flex;
@@ -1080,12 +1085,18 @@ input[type="search"] {
 
 /* Native Modal Dialog per Modern Web Guidance */
 dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 9999;
   background: var(--bg-card);
   color: var(--fg-main);
   border: 1px solid var(--border-col);
   border-radius: 12px;
   padding: 16px 18px;
   max-inline-size: min(480px, 94vw);
+  max-block-size: 90vh;
+  overflow-y: auto;
   inline-size: 100%;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
 }

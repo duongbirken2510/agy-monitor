@@ -1,7 +1,7 @@
 {
   "name": "agy-monitor",
   "displayName": "Agy Monitor",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "100% read-only official MCP App telemetry & quota dashboard for Google Antigravity 2.0: 10-Minute Quota Runway Early Warning, Quick Account Switcher (/u/N Cloud & OAuth helper), Multi-Account Quota Bars, Context Doctor, Project Breakdown, Subagent/Swarm Cost Trees, and Privacy-Safe Sync.",
   "author": {
     "name": "Duong Birken",

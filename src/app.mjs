@@ -393,7 +393,7 @@ const STRINGS = {
   },
 };
 
-const app = new App({ name: "Agy Monitor", version: "1.3.0" }, {});
+const app = new App({ name: "Agy Monitor", version: "1.3.1" }, {});
 
 const state = {
   loading: false,
@@ -1676,7 +1676,7 @@ function renderSettingsPanel(db) {
     <div class="panel-inner">
       <div class="card">
         <h2 class="card-title">${esc(t("settingsTitle"))}</h2>
-        <form id="prefs-form" class="settings-grid">
+        <div id="prefs-form" class="settings-grid">
           <label class="field">
             <span>${esc(t("langLabel"))}</span>
             <select name="lang">
@@ -1793,9 +1793,9 @@ function renderSettingsPanel(db) {
           </div>
 
           <div class="settings-actions">
-            <button type="submit" class="btn btn-primary">${esc(t("saveBtn"))}</button>
+            <button type="button" id="btn-prefs-save" class="btn btn-primary">${esc(t("saveBtn"))}</button>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   `;
@@ -1827,24 +1827,24 @@ function renderAccountDialog(db) {
       <h1 id="account-dialog-title" class="dialog-title">${esc(
         isEdit ? t("dlgEditTitle") : t("dlgAddTitle")
       )}</h1>
-      <form id="account-form" method="dialog">
-        <input type="hidden" name="id" value="${esc(ed.id || "")}" />
+      <div id="account-form">
+        <input type="hidden" id="acc-f-id" value="${esc(ed.id || "")}" />
         <div class="dialog-grid">
           <label class="field">
             <span>${esc(t("lblAccName"))}</span>
-            <input type="text" name="name" required maxlength="80" autofocus value="${esc(
+            <input type="text" id="acc-f-name" required maxlength="80" autofocus value="${esc(
               ed.name || ""
             )}" placeholder="Alex Developer" />
           </label>
           <label class="field">
             <span>${esc(t("lblAccEmail"))}</span>
-            <input type="email" name="email" maxlength="120" value="${esc(
+            <input type="email" id="acc-f-email" maxlength="120" value="${esc(
               ed.email || ""
             )}" placeholder="alex@example.com" />
           </label>
           <label class="field">
             <span>${esc(t("lblAccTier"))}</span>
-            <select name="tier" id="dlg-tier-select">
+            <select id="dlg-tier-select">
               <option value="Ultra" ${ed.tier === "Ultra" ? "selected" : ""}>Ultra</option>
               <option value="Pro" ${ed.tier === "Pro" ? "selected" : ""}>Pro</option>
               <option value="Plus" ${ed.tier === "Plus" ? "selected" : ""}>Plus</option>
@@ -1853,52 +1853,52 @@ function renderAccountDialog(db) {
           </label>
           <label class="field">
             <span>${esc(t("lblAccTag"))}</span>
-            <input type="text" name="tag" maxlength="32" value="${esc(
+            <input type="text" id="acc-f-tag" maxlength="32" value="${esc(
               ed.tag || ""
             )}" placeholder="Work / Backup" />
           </label>
           <label class="field">
             <span>${esc(t("lblAuthIdx"))}</span>
-            <input type="number" name="authUserIndex" min="0" max="15" step="1" value="${
+            <input type="number" id="acc-f-authidx" min="0" max="15" step="1" value="${
               ed.authUserIndex ?? 0
             }" />
           </label>
           <label class="field">
             <span>${esc(t("lblGem5h"))}</span>
-            <input type="number" name="gemini5h" id="dlg-gem5h" min="0" step="100000" value="${
+            <input type="number" id="dlg-gem5h" min="0" step="100000" value="${
               ed.gemini5h ?? presets.Pro.gemini5h
             }" />
           </label>
           <label class="field">
             <span>${esc(t("lblGem7d"))}</span>
-            <input type="number" name="gemini7d" id="dlg-gem7d" min="0" step="500000" value="${
+            <input type="number" id="dlg-gem7d" min="0" step="500000" value="${
               ed.gemini7d ?? presets.Pro.gemini7d
             }" />
           </label>
           <label class="field">
             <span>${esc(t("lblPart5h"))}</span>
-            <input type="number" name="partner5h" id="dlg-part5h" min="0" step="100000" value="${
+            <input type="number" id="dlg-part5h" min="0" step="100000" value="${
               ed.partner5h ?? presets.Pro.partner5h
             }" />
           </label>
           <label class="field">
             <span>${esc(t("lblPart7d"))}</span>
-            <input type="number" name="partner7d" id="dlg-part7d" min="0" step="500000" value="${
+            <input type="number" id="dlg-part7d" min="0" step="500000" value="${
               ed.partner7d ?? presets.Pro.partner7d
             }" />
           </label>
           <label class="check-label dialog-full">
-            <input type="checkbox" name="setActive" ${ed.isActive || !isEdit ? "checked" : ""} />
+            <input type="checkbox" id="acc-f-setactive" ${ed.isActive || !isEdit ? "checked" : ""} />
             <span>${esc(t("lblSetActiveNow"))}</span>
           </label>
         </div>
         <div class="dialog-footer">
           <button type="button" class="btn" id="btn-dlg-cancel">${esc(t("cancelBtn"))}</button>
-          <button type="submit" value="save" class="btn btn-primary">${esc(
+          <button type="button" id="btn-acc-save" class="btn btn-primary">${esc(
             t("saveAccBtn")
           )}</button>
         </div>
-      </form>
+      </div>
     </dialog>
   `;
 }
@@ -1908,13 +1908,13 @@ function renderRenameTagDialog() {
   return `
     <dialog id="rename-dialog" closedby="any" aria-labelledby="rename-dialog-title">
       <h1 id="rename-dialog-title" class="dialog-title">${esc(t("dlgRenameTitle"))}</h1>
-      <form id="rename-form" method="dialog">
+      <div id="rename-form">
         <div class="dialog-grid">
           ${
             !rs.isBatchTag
               ? `<label class="field dialog-full">
                   <span>${esc(t("lblNewTitle"))}</span>
-                  <input type="text" name="title" maxlength="140" autofocus value="${esc(
+                  <input type="text" id="ren-f-title" maxlength="140" autofocus value="${esc(
                     rs.title || ""
                   )}" />
                 </label>`
@@ -1922,14 +1922,14 @@ function renderRenameTagDialog() {
           }
           <label class="field dialog-full">
             <span>${esc(t("lblNewTag"))}</span>
-            <input type="text" name="tag" maxlength="36" ${rs.isBatchTag ? "autofocus" : ""} placeholder="QuanTrong" />
+            <input type="text" id="ren-f-tag" maxlength="36" ${rs.isBatchTag ? "autofocus" : ""} placeholder="QuanTrong" />
           </label>
         </div>
         <div class="dialog-footer">
           <button type="button" class="btn" id="btn-rename-cancel">${esc(t("cancelBtn"))}</button>
-          <button type="submit" value="save" class="btn btn-primary">${esc(t("saveBtn"))}</button>
+          <button type="button" id="btn-rename-save" class="btn btn-primary">${esc(t("saveBtn"))}</button>
         </div>
-      </form>
+      </div>
     </dialog>
   `;
 }
@@ -2131,32 +2131,32 @@ function render() {
 
       <div class="panels-stack">
         <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" ${
-          state.activeTab === "overview" ? 'tabindex="0"' : 'hidden="until-found"'
+          state.activeTab === "overview" ? 'tabindex="0"' : "hidden"
         }>
           ${renderOverviewPanel(db)}
         </div>
         <div role="tabpanel" id="panel-accounts" aria-labelledby="tab-accounts" ${
-          state.activeTab === "accounts" ? 'tabindex="0"' : 'hidden="until-found"'
+          state.activeTab === "accounts" ? 'tabindex="0"' : "hidden"
         }>
           ${renderAccountsPanel(db)}
         </div>
         <div role="tabpanel" id="panel-agents" aria-labelledby="tab-agents" ${
-          state.activeTab === "agents" ? 'tabindex="0"' : 'hidden="until-found"'
+          state.activeTab === "agents" ? 'tabindex="0"' : "hidden"
         }>
           ${renderAgentsAndDoctorPanel(db)}
         </div>
         <div role="tabpanel" id="panel-sessions" aria-labelledby="tab-sessions" ${
-          state.activeTab === "sessions" ? 'tabindex="0"' : 'hidden="until-found"'
+          state.activeTab === "sessions" ? 'tabindex="0"' : "hidden"
         }>
           ${renderSessionsPanel(db)}
         </div>
         <div role="tabpanel" id="panel-requests" aria-labelledby="tab-requests" ${
-          state.activeTab === "requests" ? 'tabindex="0"' : 'hidden="until-found"'
+          state.activeTab === "requests" ? 'tabindex="0"' : "hidden"
         }>
           ${renderRequestsPanel(db)}
         </div>
         <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" ${
-          state.activeTab === "settings" ? 'tabindex="0"' : 'hidden="until-found"'
+          state.activeTab === "settings" ? 'tabindex="0"' : "hidden"
         }>
           ${renderSettingsPanel(db)}
         </div>
@@ -2296,10 +2296,35 @@ async function copyText(text) {
   }
 }
 
+function showDialogSafe(dlg) {
+  if (!dlg) return;
+  try {
+    if (typeof dlg.showModal === "function") {
+      dlg.showModal();
+      return;
+    }
+  } catch {
+    // fallback if modal top-layer restricted
+  }
+  dlg.setAttribute("open", "");
+}
+
+function closeDialogSafe(dlg) {
+  if (!dlg) return;
+  try {
+    if (dlg.open && typeof dlg.close === "function") {
+      dlg.close("");
+      return;
+    }
+  } catch {
+    // fallback
+  }
+  dlg.removeAttribute("open");
+}
+
 function openSwitcherModal() {
   render();
-  const dlg = document.getElementById("switcher-dialog");
-  if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+  showDialogSafe(document.getElementById("switcher-dialog"));
 }
 
 async function performAccountSwitch(targetId) {
@@ -2341,15 +2366,13 @@ async function openCloudRemoteSlot(slotIdx) {
 function openAccountModal(accountObj) {
   state.editingAccount = accountObj || null;
   render();
-  const dlg = document.getElementById("account-dialog");
-  if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+  showDialogSafe(document.getElementById("account-dialog"));
 }
 
 function openRenameModal(ids, currentTitle, isBatchTag) {
   state.renamingSession = { ids, title: currentTitle || "", isBatchTag: Boolean(isBatchTag) };
   render();
-  const dlg = document.getElementById("rename-dialog");
-  if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+  showDialogSafe(document.getElementById("rename-dialog"));
 }
 
 function bindDialogLightDismiss(dlg) {
@@ -2474,9 +2497,9 @@ function bindEvents() {
 
   const swDlg = document.getElementById("switcher-dialog");
   bindDialogLightDismiss(swDlg);
-  document.getElementById("btn-switcher-close")?.addEventListener("click", () => swDlg?.close(""));
+  document.getElementById("btn-switcher-close")?.addEventListener("click", () => closeDialogSafe(swDlg));
   document.getElementById("btn-switcher-add")?.addEventListener("click", () => {
-    swDlg?.close("");
+    closeDialogSafe(swDlg);
     openAccountModal(null);
   });
 
@@ -2518,7 +2541,7 @@ function bindEvents() {
   // Account Modal
   const accDlg = document.getElementById("account-dialog");
   bindDialogLightDismiss(accDlg);
-  document.getElementById("btn-dlg-cancel")?.addEventListener("click", () => accDlg?.close(""));
+  document.getElementById("btn-dlg-cancel")?.addEventListener("click", () => closeDialogSafe(accDlg));
 
   document.getElementById("dlg-tier-select")?.addEventListener("change", (e) => {
     const preset = state.dashboard?.accounts?.tierPresets?.[e.target.value];
@@ -2534,40 +2557,50 @@ function bindEvents() {
     }
   });
 
-  document.getElementById("account-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
+  const submitAccountModal = async () => {
+    const nameVal = String(document.getElementById("acc-f-name")?.value || "").trim();
+    if (!nameVal) {
+      document.getElementById("acc-f-name")?.focus();
+      return;
+    }
     const payload = {
-      id: String(fd.get("id") || "").trim() || undefined,
-      name: String(fd.get("name") || "").trim(),
-      email: String(fd.get("email") || "").trim(),
-      tier: String(fd.get("tier") || "Pro"),
-      tag: String(fd.get("tag") || "").trim(),
-      authUserIndex: Number(fd.get("authUserIndex") || 0),
-      gemini5h: Number(fd.get("gemini5h")),
-      gemini7d: Number(fd.get("gemini7d")),
-      partner5h: Number(fd.get("partner5h")),
-      partner7d: Number(fd.get("partner7d")),
-      setActive: fd.get("setActive") !== null,
+      id: String(document.getElementById("acc-f-id")?.value || "").trim() || undefined,
+      name: nameVal,
+      email: String(document.getElementById("acc-f-email")?.value || "").trim(),
+      tier: String(document.getElementById("dlg-tier-select")?.value || "Pro"),
+      tag: String(document.getElementById("acc-f-tag")?.value || "").trim(),
+      authUserIndex: Number(document.getElementById("acc-f-authidx")?.value || 0),
+      gemini5h: Number(document.getElementById("dlg-gem5h")?.value || 0),
+      gemini7d: Number(document.getElementById("dlg-gem7d")?.value || 0),
+      partner5h: Number(document.getElementById("dlg-part5h")?.value || 0),
+      partner7d: Number(document.getElementById("dlg-part7d")?.value || 0),
+      setActive: Boolean(document.getElementById("acc-f-setactive")?.checked),
     };
-    accDlg?.close("save");
-    if (accDlg) accDlg.returnValue = "";
+    closeDialogSafe(accDlg);
     state.editingAccount = null;
     const res = await app.callServerTool({
       name: "app_manage_account",
       arguments: { action: "upsert", account: payload, days: state.days },
     });
     if (res?.structuredContent?.dashboard) {
-      state.dashboard = res.structuredContent.dashboard;
+      handleIncomingDashboard(res.structuredContent.dashboard);
       render();
       showToast(t("accSavedMsg"));
+    }
+  };
+
+  document.getElementById("btn-acc-save")?.addEventListener("click", submitAccountModal);
+  document.getElementById("account-form")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitAccountModal();
     }
   });
 
   // Batch Organizer & Rename/Tag Dialog
   const renDlg = document.getElementById("rename-dialog");
   bindDialogLightDismiss(renDlg);
-  document.getElementById("btn-rename-cancel")?.addEventListener("click", () => renDlg?.close(""));
+  document.getElementById("btn-rename-cancel")?.addEventListener("click", () => closeDialogSafe(renDlg));
 
   document.querySelectorAll("[data-org-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2661,15 +2694,12 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("rename-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  const submitRenameModal = async () => {
     const rs = state.renamingSession;
     if (!rs || !rs.ids?.length) return;
-    const fd = new FormData(e.target);
-    const newTitle = String(fd.get("title") || "").trim();
-    const newTag = String(fd.get("tag") || "").trim();
-    renDlg?.close("save");
-    if (renDlg) renDlg.returnValue = "";
+    const newTitle = String(document.getElementById("ren-f-title")?.value || "").trim();
+    const newTag = String(document.getElementById("ren-f-tag")?.value || "").trim();
+    closeDialogSafe(renDlg);
     state.renamingSession = null;
 
     if (!rs.isBatchTag && newTitle) {
@@ -2698,6 +2728,14 @@ function bindEvents() {
     }
     await refreshDashboard();
     showToast(t("orgSavedMsg"));
+  };
+
+  document.getElementById("btn-rename-save")?.addEventListener("click", submitRenameModal);
+  document.getElementById("rename-form")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitRenameModal();
+    }
   });
 
   // Inspector & Markdown Export
@@ -2842,31 +2880,33 @@ function bindEvents() {
     }
   });
 
-  document.getElementById("prefs-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fd = new FormData(e.target);
+  document.getElementById("btn-prefs-save")?.addEventListener("click", async () => {
+    const rootForm = document.getElementById("prefs-form");
+    if (!rootForm) return;
+    const val = (name, def = "") => rootForm.querySelector(`[name="${name}"]`)?.value ?? def;
+    const chk = (name) => Boolean(rootForm.querySelector(`[name="${name}"]`)?.checked);
     const payload = {
-      lang: String(fd.get("lang") || "vi"),
-      currency: String(fd.get("currency") || "USD"),
-      vndRate: Number(fd.get("vndRate") || 25500),
-      budget5hTokens: Number(fd.get("budget5hTokens")),
-      budgetWeeklyTokens: Number(fd.get("budgetWeeklyTokens")),
-      contextWindowMax: Number(fd.get("contextWindowMax")),
-      contextWarnTokens: Number(fd.get("contextWarnTokens") || 120000),
-      runwayWarnMinutes: Number(fd.get("runwayWarnMinutes") || 10),
-      autoRefreshSec: Number(fd.get("autoRefreshSec") ?? 60),
-      soundAlert: fd.get("soundAlert") !== null,
-      priceInputPerM: Number(fd.get("priceInputPerM")),
-      priceCachePerM: Number(fd.get("priceCachePerM")),
-      priceOutputPerM: Number(fd.get("priceOutputPerM")),
-      includeCli: fd.get("includeCli") !== null,
-      hidePartnerQuota: fd.get("hidePartnerQuota") !== null,
-      syncEnabled: fd.get("syncEnabled") !== null,
-      syncFolderPath: String(fd.get("syncFolderPath") || "").trim(),
+      lang: String(val("lang", "vi")),
+      currency: String(val("currency", "USD")),
+      vndRate: Number(val("vndRate", 25500)),
+      budget5hTokens: Number(val("budget5hTokens", 25000000)),
+      budgetWeeklyTokens: Number(val("budgetWeeklyTokens", 250000000)),
+      contextWindowMax: Number(val("contextWindowMax", 200000)),
+      contextWarnTokens: Number(val("contextWarnTokens", 120000)),
+      runwayWarnMinutes: Number(val("runwayWarnMinutes", 10)),
+      autoRefreshSec: Number(val("autoRefreshSec", 60)),
+      soundAlert: chk("soundAlert"),
+      priceInputPerM: Number(val("priceInputPerM", 1.25)),
+      priceCachePerM: Number(val("priceCachePerM", 0.31)),
+      priceOutputPerM: Number(val("priceOutputPerM", 5)),
+      includeCli: chk("includeCli"),
+      hidePartnerQuota: chk("hidePartnerQuota"),
+      syncEnabled: chk("syncEnabled"),
+      syncFolderPath: String(val("syncFolderPath", "")).trim(),
     };
     const res = await app.callServerTool({ name: "app_save_prefs", arguments: payload });
     if (res?.structuredContent?.dashboard) {
-      state.dashboard = res.structuredContent.dashboard;
+      handleIncomingDashboard(res.structuredContent.dashboard);
       render();
       showToast(t("savedMsg"));
     }

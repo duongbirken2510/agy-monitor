@@ -17046,7 +17046,7 @@ var StdioServerTransport = class {
 // src/server.mjs
 var APP_URI = "ui://agy-monitor/app.html";
 var APP_MIME = "text/html;profile=mcp-app";
-var VERSION = "1.3.0";
+var VERSION = "1.3.1";
 function parseArgs(argv) {
   const out = { dataDir: "", appHtml: "" };
   for (const arg of argv) {

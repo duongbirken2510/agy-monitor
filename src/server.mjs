@@ -12,7 +12,7 @@ import {
 
 const APP_URI = "ui://agy-monitor/app.html";
 const APP_MIME = "text/html;profile=mcp-app";
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 
 function parseArgs(argv) {
   const out = { dataDir: "", appHtml: "" };
